@@ -30,6 +30,8 @@
     return row;
   }
 
+  window.IRPContribution = Object.freeze({customers, stages, progress});
+
   function render(keepForm) {
     const records = customers.map(progress);
     const counts = stages.map((_, i) => records.filter(record => record.last > i).length);
@@ -39,6 +41,7 @@
     }));
     get('positions').replaceChildren(...customers.map((id, i) =>
       tableRow('가상 고객 ' + id, stages[records[i].last - 1] || '미조회')));
+    window.dispatchEvent(new Event('irp-progress'));
     if (keepForm) return;
     get('amount').setCustomValidity('');
     const record = records[customers.indexOf(picker.value)];
@@ -76,6 +79,7 @@
       get('positions').replaceChildren(tableRow('조회 불가'));
       get('payment').hidden = true;
       get('addNow').disabled = true;
+      window.dispatchEvent(new Event('irp-progress'));
     }
   }
 

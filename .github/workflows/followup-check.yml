@@ -1,0 +1,16 @@
+name: 후속 안내 규칙 검사
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  followup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check prototype/contribution.js
+      - run: node --check prototype/followup-core.js
+      - run: node --check prototype/followup.js
+      - run: node --test tests/followup.test.cjs

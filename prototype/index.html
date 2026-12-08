@@ -79,6 +79,20 @@
   .trial h2 {margin:0 0 8px}
   #payment {scroll-margin:12px}
   #simulation-status:not(:empty) {padding:8px 16px;color:var(--warn-ink);background:var(--warn-bg)}
+  .trial textarea {width:100%;min-height:90px;padding:10px;font:inherit;color:var(--ink);background:var(--phone);border:1px solid var(--line);border-radius:8px;resize:vertical}
+  .trial fieldset {border:0;padding:0;margin:0;min-width:0}
+  .trial select {width:100%}
+  .trial .check-label {display:flex;align-items:center;gap:10px;font-weight:400}
+  .trial .check-label input {flex-shrink:0;width:20px}
+  .trial button:disabled {opacity:.55;cursor:not-allowed}
+  .trial :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+  .follow-card {border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+  .follow-card h3 {margin:0 0 8px}
+  .follow-card p {margin:6px 0;white-space:pre-wrap}
+  .follow-state {font-weight:700;color:var(--accent)}
+  .follow-status:not(:empty) {padding:10px;background:var(--accent-soft);border-radius:8px;overflow-wrap:anywhere}
+  #review-history li {margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #followup-review {border-top:1px solid var(--line);padding-top:20px;margin-bottom:24px}
 </style>
 </head>
 <body>
@@ -143,6 +157,20 @@
       <p id="payment-summary" aria-live="polite"></p>
       <button id="complete" type="button" hidden>모의 납입 완료</button>
     </section>
+    <section class="card trial" aria-labelledby="pause-title">
+      <h2 id="pause-title">잠시 멈추는 이유</h2>
+      <p id="pause-customer" class="small">위에서 가상 고객을 선택해 주세요.</p>
+      <form id="pause-form"><fieldset id="pause-fields" disabled>
+        <label for="pause-reason">중단 이유</label>
+        <select id="pause-reason" required><option value="">이유 선택</option><option>절차가 어려움</option><option>나중에 진행</option><option>추가 납입 의향 없음</option><option>기타</option></select>
+        <label for="pause-note">추가 설명 (선택)</label><textarea id="pause-note" maxlength="500" placeholder="가상 상황만 입력하세요. 개인정보는 적지 마세요."></textarea>
+        <label class="check-label"><input type="checkbox" id="pause-optout">이 실습의 후속 안내를 원하지 않습니다</label>
+        <button type="submit">중단 이유와 안내 의사 저장</button>
+      </fieldset></form>
+      <p id="pause-status" class="follow-status" role="status"></p>
+      <button type="button" id="pause-reload">저장된 응답 다시 불러오기</button>
+      <p class="small">안내 거절은 저장 후 적용됩니다. 납입은 계속할 수 있습니다. 고객 응답을 바꾸면 운영자가 다시 검토해야 합니다.</p>
+    </section>
     <section class="sheet" id="planSheet" aria-labelledby="t-plan">
       <h3 id="t-plan">매월 자동 적립 설정</h3>
       <div class="small">매월 <b id="monthlyText"></b>을 <span id="dayText">25일</span>에 IRP로 옮깁니다.</div>
@@ -168,6 +196,25 @@
       <table aria-label="단계별 고유 고객 수와 전환율"><thead><tr><th>도달 단계</th><th>고객 수</th><th>직전 대비</th></tr></thead><tbody id="funnel"></tbody></table>
       <p class="small">전환율은 해당 단계 고객 수를 직전 단계 고객 수로 나눈 값입니다. 직전 단계가 없거나 분모가 0명이면 —로 표시합니다.</p>
       <table aria-label="고객별 마지막 도달 단계"><thead><tr><th>가상 고객</th><th>마지막 도달 단계</th></tr></thead><tbody id="positions"></tbody></table>
+    </section>
+    <section class="trial" id="followup-review" aria-labelledby="followup-title">
+      <h2 id="followup-title">중단 고객의 후속 안내 검토</h2>
+      <p>가상 고객 4명의 현재 상태입니다. 안내 판단만 저장하며 실제 메시지는 발송하지 않습니다. 납입 완료와 안내 거절은 이전 판단보다 우선합니다.</p>
+      <p id="followup-count" class="hl" aria-live="polite"></p>
+      <div id="followup-list"></div>
+      <form id="review-form">
+        <label for="review-customer">판단할 가상 고객</label><select id="review-customer"><option value="">고객 선택</option><option value="A">가상 고객 A</option><option value="B">가상 고객 B</option><option value="C">가상 고객 C</option><option value="D">가상 고객 D</option></select>
+        <p id="review-context"></p>
+        <fieldset id="review-fields" disabled>
+          <label for="review-decision">후속 안내 여부</label><select id="review-decision" required><option value="">판단 선택</option><option>안내 예정</option><option>보류</option><option>안내 제외</option></select>
+          <label for="review-rationale">판단 이유 (필수)</label><textarea id="review-rationale" required maxlength="500"></textarea>
+          <button type="submit">안내 판단 저장</button>
+        </fieldset>
+      </form>
+      <p id="review-status" class="follow-status" role="status"></p>
+      <button type="button" id="review-reload">최신 상태로 다시 검토</button>
+      <details><summary>선택 고객의 응답과 판단 이력</summary><ol id="review-history"></ol></details>
+      <p class="small">기록은 이 브라우저에만 저장됩니다. 다른 기기와 공유되지 않습니다. ‘안내 예정’은 발송 완료를 뜻하지 않습니다.</p>
     </section>
     <h2>이 화면이 푸는 문제</h2>
     <p>IRP 계약 수는 많은데 계약 1건당 적립금이 작습니다. 증권 3사 연금 리뷰의 불편 59%가 가입 이후 단계였고, 커머스 방식으로 보면 <b>마이페이지·재방문(37%)</b>이 1위였습니다.</p>
@@ -283,5 +330,7 @@
   update();
 </script>
 <script src="contribution.js"></script>
+<script src="followup-core.js"></script>
+<script src="followup.js"></script>
 </body>
 </html>
